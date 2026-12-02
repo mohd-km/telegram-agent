@@ -1,0 +1,79 @@
+# Telegram assistant
+
+> This is a Telegram front door I built and have been using daily to dispatch tasks and approve agent actions from my phone. I decided to clean it up and open source a standalone version now so other people can run it with their own bot.
+
+I use this assistant as part of my personal AI system every day. I pulled it out as a standalone release so you can run it on your own PC with your existing coding agent. It answers questions, keeps a short task list, and asks before adding a task. The [live showcase](https://telegram.mohammed-km.in) gives you a sense of the idea.
+
+The repository uses Node 22 built-ins only. No packages to install.
+
+## Try it
+
+Run `npm run demo -- --once` for a short scripted session. Run `npm run demo` for an interactive terminal session. Type a command, `approve` or `decline` to tap the most recent demo button, or `exit` to leave. The demo uses temporary local state and no keys or network.
+
+## Run the bot
+
+Run `npm run setup` and enter your bot token and one private owner ID in `ALLOWED_CHAT_IDS`. The wizard detects installed Claude, Codex, Gemini and Antigravity (`agy`) CLIs and lets you choose one, a workspace and an optional API fallback. Sign in to your CLI separately. An existing `.env` is replaced only if you type `overwrite`. A private chat ID must also match the sender ID. Groups and other users are ignored. Start the bot with `npm start`. Run one instance against a given data directory and bot token.
+
+For API answers or fallback, set `LLM_PROVIDER=openai-compatible`, `LLM_BASE_URL` to your provider's API root, and `LLM_MODEL`. Set `LLM_API_KEY` if the provider requires it. The adapter sends chat-completions requests to that endpoint. Choose a provider and URL you trust; prompts leave your machine when you use it. Use HTTPS for remote providers.
+
+`BRIEFING_HOUR` is a local hour from 0 to 23, default 9. `TZ` controls the process timezone. A running bot sends one briefing per local calendar day after that hour. If it is offline at the scheduled hour, it sends on the next start. It does not backfill missed days.
+
+## Commands
+
+- `/ask question` chooses a fast or think prompt using a small local heuristic.
+- `/think question` uses the think prompt.
+- `/ask first || second` runs up to four independent parts concurrently. This is one level of parallel work. Results are joined in order.
+- `/approve task text` requests permission to add a local task. Tap Approve or Decline within five minutes. `/approve` lists pending requests. Text commands cannot grant approval.
+- `/jobs` shows recent jobs and full IDs. `/cancel full-id` requests cancellation of a running job.
+- `/briefing` shows local tasks, pending approvals and recent job outcomes.
+
+The approval gate adds a local task. A coding CLI can also edit files and run commands according to its own permissions, so review its sandbox and approval settings before enabling it. A failed CLI can have made changes before API fallback runs the prompt again. Add your own action handlers only after reviewing their security and recovery behavior. Approvals are tied to the owner, expire, and can be used once. Decisions are recorded before execution; a crash between those steps can leave an approved action unexecuted. It will not be replayed automatically.
+
+State and the JSON audit log live in `data/`, which is ignored by Git. Files are created with owner-only permissions where supported. Protect the host and back up the directory if you need the history. Job prompts and results are stored locally. The bot saves polling offsets after handling updates; delivery or briefing messages can be duplicated if the process stops at the wrong moment. Do not run multiple instances against the same state. Telegram and provider availability are outside this repository's control.
+
+Run `node --test` to check the local suite. The tests use fake network responses and do not need credentials.
+
+## Optional VPS
+
+You can run the same setup on your own VPS with a local CLI or an API provider. Keep the token and state private, and run only one bot instance per token. A cloud server is optional.
+
+## Interactive prototype & visual flow
+
+Try the live browser prototype (zero setup, runs in your browser): [telegram.mohammed-km.in](https://telegram.mohammed-km.in)
+
+## Preview
+
+![Desktop preview](docs/screenshot-desktop.png)
+
+```mermaid
+flowchart LR
+  A[Your Telegram Chat] --> B[Allowlist Check]
+  B --> C[Command & Complexity Router]
+  C -->|Sensitive Action| D[Inline Approve / Decline Buttons]
+  C -->|Normal Request| E[Local CLI Agent or LLM]
+  D -->|Approved| E
+  E --> F[Reply & Audit Log]
+```
+
+## How it connects to the Digital Brain
+
+In my own system, Telegram is my mobile front door into my [Digital Brain Architecture](https://brain.mohammed-km.in), letting me send commands on the go and tap inline Approve or Decline buttons before any sensitive action runs. Run it standalone on your PC or a small VPS with your own BotFather token.
+
+## Part of the Digital Brain Architecture
+
+Start with the full system map: **[Digital Brain Architecture (brain.mohammed-km.in)](https://brain.mohammed-km.in)**
+
+Think of the Digital Brain as the **DNA of your information**: a portable Markdown folder of memory, rules, and project state that can be cloned across multiple machines (a dual-computing setup with your local PC and an optional cloud server) and orchestrated by your coding agents (Claude Code, Codex, Gemini, Antigravity).
+
+From a software standpoint, each repository below is intentionally shipped as an **independent, standalone tool** so you can install just one piece on your PC in two minutes with zero cloud required. Their value multiplies when you connect them around a shared Digital Brain folder and optional cloud node:
+
+| Component | What it does in the system | Interactive Prototype | Open-Source Repo |
+|---|---|---|---|
+| **Digital Brain Architecture** | Core portable Markdown memory, routing, and dual-platform architecture | [brain.mohammed-km.in](https://brain.mohammed-km.in) | System architecture |
+| **Multi-Node Agent Engine** | Routes work across local CLIs, API failover, and PC + cloud compute nodes | [engine.mohammed-km.in](https://engine.mohammed-km.in) | [mohd-km/agent-engine](https://github.com/mohd-km/agent-engine) |
+| **Personal Agent Memory Hub** | Daily one-page hub for tasks, 5-type inline approvals, and multi-agent job tracking | [hub.mohammed-km.in](https://hub.mohammed-km.in) | [mohd-km/memory-hub](https://github.com/mohd-km/memory-hub) |
+| **Deep Research Report Desk** | Report-first research workspace with inline SVG charts to ingest new ideas into your brain | [desk.mohammed-km.in](https://desk.mohammed-km.in) | [mohd-km/research-desk](https://github.com/mohd-km/research-desk) |
+| **Software Build Pipeline** | Staged Idea -> Spec -> Approve -> Build -> Verify cockpit for software projects | [builds.mohammed-km.in](https://builds.mohammed-km.in) | [mohd-km/build-pipeline](https://github.com/mohd-km/build-pipeline) |
+| **Personal Network and People Graph** | Human-first personal CRM for circles, warm intro paths, meeting prep, and opportunities | [people.mohammed-km.in](https://people.mohammed-km.in) | [mohd-km/people-network](https://github.com/mohd-km/people-network) |
+| **Telegram Agent Control Desk** **(this repo)** | Mobile chat front door with allowlist auth, inline Approve/Decline buttons, and briefings | [telegram.mohammed-km.in](https://telegram.mohammed-km.in) | [mohd-km/telegram-agent](https://github.com/mohd-km/telegram-agent) |
+| **AI Voice Desk Bridge** | Real-time phone front door with strict Owner vs. Guest lanes and mid-call tool calling | [voice.mohammed-km.in](https://voice.mohammed-km.in) | [mohd-km/voice-agent-bridge](https://github.com/mohd-km/voice-agent-bridge) |

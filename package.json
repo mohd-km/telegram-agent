@@ -1,0 +1,16 @@
+{
+  "name": "telegram-agent",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "demo": "node src/demo.js",
+    "test": "node --test",
+    "setup": "node src/setup.js"
+  },
+  "license": "MIT"
+}
