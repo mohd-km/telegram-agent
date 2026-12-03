@@ -1,10 +1,10 @@
-# Telegram assistant
+# Telegram Agent Control Desk
 
-> **Open-source edition:** This is a standalone open-source version adapted from the private system I run daily. My personal setup is more complex and wired into private accounts and custom automations, so I stripped out the private layers and packaged the core functionality here so anyone can run it on their own machine.
+A single-owner Telegram bot for asking questions and managing tasks, with inline buttons to approve or decline actions.
 
-I use this assistant as part of my personal AI system every day. I pulled it out as a standalone release so you can run it on your own PC with your existing coding agent. It answers questions, keeps a short task list, and asks before adding a task. The [live showcase](https://telegram.mohammed-km.in) gives you a sense of the idea.
+The standalone edition grew out of the Telegram interface in the [Digital Brain project](https://brain.mohammed-km.in). It uses Node.js 22 built-ins and has no package dependencies.
 
-The repository uses Node 22 built-ins only. No packages to install.
+[Try the demo](https://telegram.mohammed-km.in) · [Mohammed KM Projects](https://www.mohammed-km.in/projects)
 
 ## Try it
 
