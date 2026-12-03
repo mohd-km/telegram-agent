@@ -1,6 +1,6 @@
 # Telegram assistant
 
-> This is a Telegram front door I built and have been using daily to dispatch tasks and approve agent actions from my phone. I decided to clean it up and open source a standalone version now so other people can run it with their own bot.
+> **Open-source edition:** This is a standalone open-source version adapted from the private system I run daily. My personal setup is more complex and wired into private accounts and custom automations, so I stripped out the private layers and packaged the core functionality here so anyone can run it on their own machine.
 
 I use this assistant as part of my personal AI system every day. I pulled it out as a standalone release so you can run it on your own PC with your existing coding agent. It answers questions, keeps a short task list, and asks before adding a task. The [live showcase](https://telegram.mohammed-km.in) gives you a sense of the idea.
 
