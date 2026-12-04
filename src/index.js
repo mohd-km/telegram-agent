@@ -7,7 +7,17 @@ const hour = Number(env.BRIEFING_HOUR ?? 9); if (!Number.isInteger(hour) || hour
 const store = new Store(); recoverJobs(store); const gate = new Gate(store); const jobs = new Jobs(store, llmAdapter(env));
 let stopping = false; const stop = new AbortController(); process.on('SIGINT', shutdown); process.on('SIGTERM', shutdown); function shutdown() { stopping = true; stop.abort(); for (const c of jobs.running.values()) c.abort(); }
 async function api(method, body, signal) { const r = await fetch(`https://api.telegram.org/bot${token}/${method}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal }); const data = await r.json(); if (!r.ok || !data.ok) throw new Error(`Telegram request failed (${r.status})`); return data.result; }
-const send = async (id, text, markup) => { for (let i = 0; i < text.length; i += 4000) await api('sendMessage', { chat_id: id, text: text.slice(i, i + 4000), ...(markup && i === 0 ? { reply_markup: markup } : {}) }); };
+const send = async (id, text, markup, { replyTo, onMessage } = {}) => {
+  for (let i = 0; i < text.length; i += 4000) {
+    const sent = await api('sendMessage', {
+      chat_id: id,
+      text: text.slice(i, i + 4000),
+      ...(markup && i === 0 ? { reply_markup: markup } : {}),
+      ...(replyTo ? { reply_parameters: { message_id: replyTo, allow_sending_without_reply: true } } : {})
+    });
+    onMessage?.(sent.message_id);
+  }
+};
 const bot = new Bot({ allowed, gate, jobs, store, send, answer: (id, text) => api('answerCallbackQuery', { callback_query_id: id, text }) });
 let offset = store.read('offset', 0); let lastDay = store.read('briefing', {}).day;
 while (!stopping) {
