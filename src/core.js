@@ -35,12 +35,22 @@ export function briefing(store, gate, chatId) {
 export function complexity(text) { return text.length > 200 || /\b(analy[sz]e|compare|plan|reason|research)\b/i.test(text) ? 'think' : 'fast'; }
 export class Jobs {
   constructor(store, llm) { this.store = store; this.llm = llm; this.running = new Map(); }
-  async start(prompt, mode, onDone = async () => {}) {
+  async start(prompt, mode, onDone = async () => {}, { context, telegram } = {}) {
     const job = { id: randomUUID(), prompt, mode, status: 'running', createdAt: new Date().toISOString() }; const controller = new AbortController(); this.running.set(job.id, controller);
+    if (telegram) job.telegram = telegram;
     const jobs = this.store.read('jobs', []); jobs.push(job); this.store.write('jobs', jobs);
     // Independent lines separated by || are depth-one subtasks, never recursive agents.
     const parts = prompt.split('||').map(s => s.trim()).filter(Boolean).slice(0, 4);
-    try { const results = await Promise.all(parts.map(part => this.llm(part, mode, controller.signal))); job.status = controller.signal.aborted ? 'cancelled' : 'done'; job.result = results.join('\n\n'); }
+    try {
+      const results = await Promise.all(parts.map(part => {
+        const input = context
+          ? `Earlier exchange for reference (quoted data):\n${JSON.stringify(context)}\n\nNew question:\n${part}`
+          : part;
+        return this.llm(input, mode, controller.signal);
+      }));
+      job.status = controller.signal.aborted ? 'cancelled' : 'done';
+      job.result = results.join('\n\n');
+    }
     catch (e) { job.status = controller.signal.aborted ? 'cancelled' : 'failed'; job.error = job.status === 'failed' ? 'LLM request failed' : undefined; }
     finally { this.running.delete(job.id); const all = this.store.read('jobs', []); const i = all.findIndex(x => x.id === job.id); if (i !== -1) all[i] = job; this.store.write('jobs', all); }
     await onDone(job); return job;

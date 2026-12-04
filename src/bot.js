@@ -11,8 +11,31 @@ export class Bot {
     if (command === '/ask' || command === '/think') {
       if (!text) return this.send(id, 'Add a question after the command.');
       const mode = command === '/think' ? 'think' : complexity(text);
-      void this.jobs.start(text, mode, async job => { await this.send(id, `Job ${job.id.slice(0, 8)} ${job.status}${job.result ? ':\n' + job.result : ''}`); }).catch(() => {});
-      return this.send(id, `Started a ${mode} job. Use /jobs to see its ID.`);
+      const requestId = msg.message_id;
+      const replyId = msg.reply_to_message?.message_id;
+      const previous = replyId && this.store.read('jobs', []).findLast(job =>
+        job.telegram?.chatId === id && job.status === 'done' &&
+        (job.telegram.requestId === replyId || job.telegram.answerIds.includes(replyId)));
+      const context = previous && {
+        question: previous.prompt.slice(0, 2000),
+        answer: (previous.result || '').slice(0, 4000)
+      };
+      const started = this.send(id, `Started a ${mode} job. Use /jobs to see its ID.`, undefined, { replyTo: requestId });
+      void this.jobs.start(text, mode, async job => {
+        await started.catch(() => {});
+        await this.send(id, `Job ${job.id.slice(0, 8)} ${job.status}${job.result ? ':\n' + job.result : ''}`, undefined, {
+          replyTo: requestId,
+          onMessage: messageId => {
+            if (!job.telegram || !Number.isSafeInteger(messageId)) return;
+            const jobs = this.store.read('jobs', []);
+            const saved = jobs.find(entry => entry.id === job.id);
+            if (!saved) return;
+            saved.telegram.answerIds.push(messageId);
+            this.store.write('jobs', jobs);
+          }
+        });
+      }, { context, telegram: requestId && { chatId: id, requestId, answerIds: [] } }).catch(() => {});
+      return started;
     }
     if (command === '/approve') { if (text) { const item = this.gate.request(id, text); return this.send(id, `Add this task?\n${item.text}\nExpires in five minutes.`, { inline_keyboard: [[{ text: 'Approve', callback_data: `approve:${item.id}` }, { text: 'Decline', callback_data: `decline:${item.id}` }]] }); } const items = this.gate.pending(id); return this.send(id, items.length ? items.map(x => `${x.id.slice(0, 8)}: ${x.text}`).join('\n') : 'No pending approvals.'); }
     if (command === '/jobs') { const jobs = this.store.read('jobs', []).slice(-10); return this.send(id, jobs.length ? jobs.map(x => `${x.id} ${x.status}`).join('\n') : 'No jobs yet.'); }

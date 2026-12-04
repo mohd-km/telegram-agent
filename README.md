@@ -22,6 +22,7 @@ For API answers or fallback, set `LLM_PROVIDER=openai-compatible`, `LLM_BASE_URL
 
 - `/ask question` chooses a fast or think prompt using a small local heuristic.
 - `/think question` uses the think prompt.
+- The bot sends job updates as replies to your command. Use Telegram’s Reply action on an earlier question or answer, then type `/ask` or `/think` with your follow-up. The bot includes a short excerpt of that exchange. A command sent on its own starts fresh.
 - `/ask first || second` runs up to four independent parts concurrently. This is one level of parallel work. Results are joined in order.
 - `/approve task text` requests permission to add a local task. Tap Approve or Decline within five minutes. `/approve` lists pending requests. Text commands cannot grant approval.
 - `/jobs` shows recent jobs and full IDs. `/cancel full-id` requests cancellation of a running job.
