@@ -24,7 +24,7 @@ while (!stopping) {
   try {
     const now = new Date(); const day = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
     if (now.getHours() >= hour && day !== lastDay) { await send(allowed[0], briefing(store, gate, allowed[0])); lastDay = day; store.write('briefing', { day }); }
-    const updates = await api('getUpdates', { offset, timeout: 25, allowed_updates: ['message', 'callback_query'] }, stop.signal);
+    const updates = await api('getUpdates', { offset, timeout: 25, allowed_updates: ['message', 'edited_message', 'callback_query'] }, stop.signal);
     for (const update of updates) { try { await bot.handle(update); } catch { console.error('Update failed'); } offset = update.update_id + 1; store.write('offset', offset); }
   } catch { if (!stopping) { console.error('Polling failed; retrying'); await new Promise(resolve => setTimeout(resolve, 3000)); } }
 }

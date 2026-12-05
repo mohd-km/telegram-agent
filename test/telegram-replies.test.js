@@ -57,3 +57,49 @@ test('job replies stay anchored and follow-ups use only the selected exchange af
   await ask(16, '/ask Different chat', sent[1].messageId, 2);
   assert.deepEqual(prompts.slice(-3), ['Fresh topic', 'Unknown reply', 'Different chat']);
 });
+
+test('editing a job request warns the owner without rerunning it', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'telegram-edits-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const store = new Store(dir);
+  const result = Promise.withResolvers();
+  const prompts = [];
+  const sent = [];
+  const jobs = new Jobs(store, prompt => {
+    prompts.push(prompt);
+    return result.promise;
+  });
+  const makeBot = runner => new Bot({
+    allowed: ['1', '2'], store, jobs: runner,
+    send: async (chatId, text, markup, { replyTo } = {}) => {
+      sent.push({ chatId, text, replyTo });
+    }
+  });
+  const request = {
+    message_id: 10,
+    chat: { id: 1, type: 'private' },
+    from: { id: 1 },
+    text: '/ask Original question'
+  };
+  const edited = { ...request, text: '/ask Corrected question' };
+  const bot = makeBot(jobs);
+  await bot.handle({ message: request });
+  await bot.handle({ edited_message: edited });
+  assert.match(sent.at(-1).text, /is still running.*Check \/jobs/);
+  assert.equal(sent.at(-1).replyTo, 10);
+
+  const before = sent.length;
+  await bot.handle({ edited_message: { ...edited, message_id: 11 } });
+  await bot.handle({ edited_message: { ...edited, from: { id: 2 } } });
+  await bot.handle({ edited_message: { ...edited, chat: { id: 2, type: 'private' }, from: { id: 2 } } });
+  assert.equal(sent.length, before);
+
+  result.resolve('Original answer');
+  await new Promise(resolve => setImmediate(resolve));
+  const restarted = makeBot(new Jobs(store, () => assert.fail('Edits must never run a new job')));
+  await restarted.handle({ edited_message: edited });
+  assert.match(sent.at(-1).text, /has already started.*Check \/jobs/);
+  assert.equal(sent.at(-1).replyTo, 10);
+  assert.deepEqual(prompts, ['Original question']);
+  assert.equal(store.read('jobs', []).length, 1);
+});
