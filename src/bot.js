@@ -3,10 +3,20 @@ export class Bot {
   constructor({ allowed, gate, jobs, store, send, answer }) { Object.assign(this, { allowed: new Set(allowed.map(String)), gate, jobs, store, send, answer }); }
   authorized(chat, user) { return chat?.type === 'private' && String(chat.id) === String(user?.id) && this.allowed.has(String(chat.id)); }
   async handle(update) {
-    const cb = update.callback_query; const msg = cb?.message || update.message; const chat = msg?.chat; const user = cb?.from || msg?.from;
+    const cb = update.callback_query; const edited = update.edited_message;
+    const msg = cb?.message || update.message || edited; const chat = msg?.chat; const user = cb?.from || msg?.from;
     if (!this.authorized(chat, user)) { if (cb) await this.answer(cb.id, 'Unauthorized'); return; }
     const id = String(chat.id);
     if (cb) { const match = /^(approve|decline):([0-9a-f-]{36})$/.exec(cb.data || ''); const result = match ? this.gate.decide(match[2], id, match[1]) : 'Invalid button.'; await this.answer(cb.id, result); await this.send(id, result); return; }
+    if (edited) {
+      const requestId = edited.message_id;
+      const original = this.store.read('jobs', []).findLast(job =>
+        job.telegram?.chatId === id && job.telegram.requestId === requestId);
+      if (!original) return;
+      const state = this.jobs.running.has(original.id) ? 'is still running' : 'has already started';
+      return this.send(id, `The original job ${state}. Check /jobs before sending a correction as a new command.`,
+        undefined, { replyTo: requestId });
+    }
     const [command, ...args] = (msg.text || '').trim().split(/\s+/); const text = args.join(' ');
     if (command === '/ask' || command === '/think') {
       if (!text) return this.send(id, 'Add a question after the command.');
