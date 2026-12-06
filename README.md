@@ -20,8 +20,9 @@ For API answers or fallback, set `LLM_PROVIDER=openai-compatible`, `LLM_BASE_URL
 
 ## Commands
 
-- `/ask question` chooses a fast or think prompt using a small local heuristic.
-- `/think question` uses the think prompt.
+- `/ask question` checks the strict read-only Tier-0 fast-answer bypass first for short unambiguous lookups (under 60 characters, no action verbs, no reply context), answering local status, tasks, pending approvals, recent jobs or audit log in under 300 ms with 0 LLM tokens. Everything else routes to a fast or think prompt using a small local heuristic.
+- Short plain-text lookups (for example `show my tasks` or `check status`) also hit the Tier-0 read-only fast-answer bypass without waking an LLM.
+- `/think question` always uses the think prompt and skips the Tier-0 bypass.
 - The bot sends job updates as replies to your command. Use Telegram’s Reply action on an earlier question or answer, then type `/ask` or `/think` with your follow-up. The bot includes a short excerpt of that exchange. A command sent on its own starts fresh.
 - If you edit a message that already started a job, the bot replies with its status. Check `/jobs` before sending a correction as a new command.
 - `/ask first || second` runs up to four independent parts concurrently. This is one level of parallel work. Results are joined in order.
@@ -50,11 +51,13 @@ Try the live browser prototype (zero setup, runs in your browser): [telegram.moh
 ```mermaid
 flowchart LR
   A[Your Telegram Chat] --> B[Allowlist Check]
-  B --> C[Command & Complexity Router]
+  B --> T0{Tier-0 Read-Only Lookup?}
+  T0 -->|Short local lookup, 0 tokens| F[Reply & Audit Log]
+  T0 -->|Needs reasoning or action| C[Command & Complexity Router]
   C -->|Sensitive Action| D[Inline Approve / Decline Buttons]
   C -->|Normal Request| E[Local CLI Agent or LLM]
   D -->|Approved| E
-  E --> F[Reply & Audit Log]
+  E --> F
 ```
 
 ## How it connects to the Digital Brain

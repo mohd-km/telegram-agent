@@ -33,6 +33,36 @@ export function briefing(store, gate, chatId) {
   return ['Daily briefing', 'Tasks: ' + (tasks.map(x => x.text).join('; ') || 'none'), 'Pending approvals: ' + pending.length, 'Recent jobs: ' + (jobs.map(x => `${x.id.slice(0, 8)} ${x.status}`).join('; ') || 'none')].join('\n');
 }
 export function complexity(text) { return text.length > 200 || /\b(analy[sz]e|compare|plan|reason|research)\b/i.test(text) ? 'think' : 'fast'; }
+const TIER0_MAX_LEN = 60;
+const TIER0_MUTATING = /\b(fix|send|update|create|delete|remove|edit|add|why|change|run|build|deploy|book|pay|cancel|approve|decline|complete|done|buy|debug)\b/i;
+export function tier0Answer(query, { store, gate, chatId } = {}) {
+  const raw = String(query || '').trim();
+  if (!raw || raw.length > TIER0_MAX_LEN || raw.includes('||') || TIER0_MUTATING.test(raw)) return null;
+  const q = raw.toLowerCase();
+  if (/\b(status|health|heartbeat|sync)\b/.test(q) && !/\b(jobs?|tasks?|todos?|to-do|approvals?|audit|events?|trail)\b/.test(q)) {
+    const tasks = store ? store.read('tasks', []).length : 0;
+    const pending = gate && chatId != null ? gate.pending(chatId).length : 0;
+    const jobs = store ? store.read('jobs', []).length : 0;
+    return { tier: 0, source: 'health', answer: `Status: ok | Tasks: ${tasks} | Pending approvals: ${pending} | Jobs: ${jobs}` };
+  }
+  if (/\b(tasks?|todos?|to-do)\b/.test(q) && /\b(list|show|what|read|check|my|open)\b/.test(q)) {
+    const tasks = store ? store.read('tasks', []) : [];
+    return { tier: 0, source: 'tasks', answer: tasks.length ? 'Tasks:\n' + tasks.map(x => `- ${x.text}`).join('\n') : 'Tasks: none' };
+  }
+  if (/\b(approvals?|pending)\b/.test(q) && /\b(list|show|what|read|check|any)\b/.test(q)) {
+    const pending = gate && chatId != null ? gate.pending(chatId) : [];
+    return { tier: 0, source: 'approvals', answer: pending.length ? 'Pending approvals:\n' + pending.map(x => `- ${x.id.slice(0, 8)}: ${x.text}`).join('\n') : 'Pending approvals: none' };
+  }
+  if (/\b(jobs?|queue|running)\b/.test(q) && /\b(list|show|what|active|recent|status|check)\b/.test(q)) {
+    const jobs = store ? store.read('jobs', []).slice(-5) : [];
+    return { tier: 0, source: 'jobs', answer: jobs.length ? 'Recent jobs:\n' + jobs.map(x => `- ${x.id.slice(0, 8)} ${x.status}`).join('\n') : 'Recent jobs: none' };
+  }
+  if (/\b(audit|events?|trail|log)\b/.test(q) && /\b(tail|last|recent|show|what|list|check)\b/.test(q)) {
+    const entries = store ? store.read('audit', []).slice(-5) : [];
+    return { tier: 0, source: 'audit', answer: entries.length ? 'Recent audit events:\n' + entries.map(x => `- ${x.at} ${x.event}`).join('\n') : 'Recent audit events: none' };
+  }
+  return null;
+}
 export class Jobs {
   constructor(store, llm) { this.store = store; this.llm = llm; this.running = new Map(); }
   async start(prompt, mode, onDone = async () => {}, { context, telegram } = {}) {

@@ -1,4 +1,4 @@
-import { briefing, complexity } from './core.js';
+import { briefing, complexity, tier0Answer } from './core.js';
 export class Bot {
   constructor({ allowed, gate, jobs, store, send, answer }) { Object.assign(this, { allowed: new Set(allowed.map(String)), gate, jobs, store, send, answer }); }
   authorized(chat, user) { return chat?.type === 'private' && String(chat.id) === String(user?.id) && this.allowed.has(String(chat.id)); }
@@ -17,12 +17,20 @@ export class Bot {
       return this.send(id, `The original job ${state}. Check /jobs before sending a correction as a new command.`,
         undefined, { replyTo: requestId });
     }
-    const [command, ...args] = (msg.text || '').trim().split(/\s+/); const text = args.join(' ');
+    const rawText = (msg.text || '').trim();
+    const [command, ...args] = rawText.split(/\s+/); const text = args.join(' ');
     if (command === '/ask' || command === '/think') {
       if (!text) return this.send(id, 'Add a question after the command.');
-      const mode = command === '/think' ? 'think' : complexity(text);
       const requestId = msg.message_id;
       const replyId = msg.reply_to_message?.message_id;
+      if (command === '/ask' && !replyId) {
+        const hit = tier0Answer(text, { store: this.store, gate: this.gate, chatId: id });
+        if (hit) {
+          this.store?.audit('tier0_fast_answer', { source: hit.source, chatId: id });
+          return this.send(id, `[Tier-0 · 0 tokens · ${hit.source}]\n${hit.answer}`, undefined, { replyTo: requestId });
+        }
+      }
+      const mode = command === '/think' ? 'think' : complexity(text);
       const previous = replyId && this.store.read('jobs', []).findLast(job =>
         job.telegram?.chatId === id && job.status === 'done' &&
         (job.telegram.requestId === replyId || job.telegram.answerIds.includes(replyId)));
@@ -51,6 +59,13 @@ export class Bot {
     if (command === '/jobs') { const jobs = this.store.read('jobs', []).slice(-10); return this.send(id, jobs.length ? jobs.map(x => `${x.id} ${x.status}`).join('\n') : 'No jobs yet.'); }
     if (command === '/cancel') return this.send(id, this.jobs.cancel(text) ? 'Cancellation requested.' : 'No running job with that full ID.');
     if (command === '/briefing') return this.send(id, briefing(this.store, this.gate, id));
+    if (rawText && !rawText.startsWith('/') && !msg.reply_to_message) {
+      const hit = tier0Answer(rawText, { store: this.store, gate: this.gate, chatId: id });
+      if (hit) {
+        this.store?.audit('tier0_fast_answer', { source: hit.source, chatId: id });
+        return this.send(id, `[Tier-0 · 0 tokens · ${hit.source}]\n${hit.answer}`, undefined, { replyTo: msg.message_id });
+      }
+    }
     return this.send(id, 'Commands: /ask, /think, /approve, /jobs, /briefing, /cancel');
   }
 }

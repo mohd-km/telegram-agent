@@ -9,6 +9,6 @@ const bot = new Bot({ allowed: ['1'], gate, jobs, store, send: async (_, text, m
 const message = text => bot.handle({ message: { chat: { id: 1, type: 'private' }, from: { id: 1 }, text } });
 const tap = value => bot.handle({ callback_query: { id: 'demo', from: { id: 1 }, message: { chat: { id: 1, type: 'private' } }, data: buttons?.find(b => b.text.toLowerCase() === value)?.callback_data } });
 try {
-  await message('/ask hello'); await new Promise(resolve => setImmediate(resolve)); await message('/approve Review the weekly plan'); await tap('approve'); await message('/briefing');
+  await message('/ask hello'); await new Promise(resolve => setImmediate(resolve)); await message('/approve Review the weekly plan'); await tap('approve'); await message('show my tasks'); await message('/briefing');
   if (!process.argv.includes('--once')) { const rl = createInterface({ input: process.stdin, output: process.stdout }); try { while (true) { const line = await rl.question('> '); if (line === 'exit') break; if (line === 'approve' || line === 'decline') await tap(line); else await message(line); } } finally { rl.close(); } }
 } finally { rmSync(dir, { recursive: true, force: true }); }
