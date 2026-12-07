@@ -60,9 +60,9 @@ flowchart LR
   E --> F
 ```
 
-## How it connects to the Digital Brain
+## How it connects to the Digital Brain and Discord
 
-In my own system, Telegram is my mobile front door into my [Digital Brain Architecture](https://brain.mohammed-km.in), letting me send commands on the go and tap inline Approve or Decline buttons before any sensitive action runs. Run it standalone on your PC or a small VPS with your own BotFather token.
+In my own system, Telegram is my mobile front door into my [Digital Brain Architecture](https://brain.mohammed-km.in), letting me send commands on the go and tap inline Approve or Decline buttons before any sensitive action runs. Alongside Telegram, [Discord Agent Desk](https://discord.mohammed-km.in) serves as my multi-channel workspace where dedicated department rooms (`#research`, `#build`, `#network`, `#operations`, `#health`) isolate context and bridge directly to each private web app. Both front doors share the same underlying task and approval layer: quick alerts and approvals stay fast in Telegram, while deep parallel streams stay organized in Discord. Run this repo standalone on your PC or a small VPS with your own BotFather token.
 
 ## Part of the Digital Brain Architecture
 
@@ -81,4 +81,6 @@ From a software standpoint, each repository below is intentionally shipped as an
 | **Software Build Pipeline** | Staged Idea -> Spec -> Approve -> Build -> Verify cockpit for software projects | [builder.mohammed-km.in](https://builder.mohammed-km.in) | [mohd-km/build-pipeline](https://github.com/mohd-km/build-pipeline) |
 | **Personal Network and People Graph** | Human-first personal CRM for circles, warm intro paths, meeting prep, and opportunities | [people.mohammed-km.in](https://people.mohammed-km.in) | [mohd-km/people-network](https://github.com/mohd-km/people-network) |
 | **Telegram Agent Control Desk** **(this repo)** | Mobile chat front door with allowlist auth, inline Approve/Decline buttons, and briefings | [telegram.mohammed-km.in](https://telegram.mohammed-km.in) | [mohd-km/telegram-agent](https://github.com/mohd-km/telegram-agent) |
+| **Discord Agent Desk** | Multi-channel department server with isolated thread context, webhook personas, and private app bridges | [discord.mohammed-km.in](https://discord.mohammed-km.in) | [mohd-km/discord-agent](https://github.com/mohd-km/discord-agent) |
+| **Personal Finance Tracker (v1)** | Automated regex-first email ingestion, deterministic categorization, 6-month stats, and pluggable Input Engine | [finance.mohammed-km.in](https://finance.mohammed-km.in) | [mohd-km/finance-tracker](https://github.com/mohd-km/finance-tracker) |
 | **AI Voice Desk Bridge** | Real-time phone front door with strict Owner vs. Guest lanes and mid-call tool calling | [voice.mohammed-km.in](https://voice.mohammed-km.in) | [mohd-km/voice-agent-bridge](https://github.com/mohd-km/voice-agent-bridge) |
