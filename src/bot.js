@@ -1,6 +1,8 @@
 import { briefing, complexity, tier0Answer } from './core.js';
+import { executeIntakePrefix } from './intake-prefix.js';
+import { verifyReplyResult } from './result-gate.js';
 export class Bot {
-  constructor({ allowed, gate, jobs, store, send, answer }) { Object.assign(this, { allowed: new Set(allowed.map(String)), gate, jobs, store, send, answer }); }
+  constructor({ allowed, gate, jobs, store, send, answer, workspaceRoot }) { Object.assign(this, { allowed: new Set(allowed.map(String)), gate, jobs, store, send, answer, workspaceRoot }); }
   authorized(chat, user) { return chat?.type === 'private' && String(chat.id) === String(user?.id) && this.allowed.has(String(chat.id)); }
   async handle(update) {
     const cb = update.callback_query; const edited = update.edited_message;
@@ -41,7 +43,14 @@ export class Bot {
       const started = this.send(id, `Started a ${mode} job. Use /jobs to see its ID.`, undefined, { replyTo: requestId });
       void this.jobs.start(text, mode, async job => {
         await started.catch(() => {});
-        await this.send(id, `Job ${job.id.slice(0, 8)} ${job.status}${job.result ? ':\n' + job.result : ''}`, undefined, {
+        const gateCheck = job.result ? verifyReplyResult(job.result, { workspaceRoot: this.workspaceRoot }) : { ok: true, warning: '' };
+        if (!gateCheck.ok) {
+          this.store?.audit('result_gate_flagged', { jobId: job.id, issues: gateCheck.issues });
+        }
+        const body = job.result
+          ? `:\n${job.result}${gateCheck.warning ? `\n\n${gateCheck.warning}` : ''}`
+          : '';
+        await this.send(id, `Job ${job.id.slice(0, 8)} ${job.status}${body}`, undefined, {
           replyTo: requestId,
           onMessage: messageId => {
             if (!job.telegram || !Number.isSafeInteger(messageId)) return;
@@ -59,13 +68,19 @@ export class Bot {
     if (command === '/jobs') { const jobs = this.store.read('jobs', []).slice(-10); return this.send(id, jobs.length ? jobs.map(x => `${x.id} ${x.status}`).join('\n') : 'No jobs yet.'); }
     if (command === '/cancel') return this.send(id, this.jobs.cancel(text) ? 'Cancellation requested.' : 'No running job with that full ID.');
     if (command === '/briefing') return this.send(id, briefing(this.store, this.gate, id));
-    if (rawText && !rawText.startsWith('/') && !msg.reply_to_message) {
-      const hit = tier0Answer(rawText, { store: this.store, gate: this.gate, chatId: id });
-      if (hit) {
-        this.store?.audit('tier0_fast_answer', { source: hit.source, chatId: id });
-        return this.send(id, `[Tier-0 · 0 tokens · ${hit.source}]\n${hit.answer}`, undefined, { replyTo: msg.message_id });
+    if (rawText && !msg.reply_to_message) {
+      const intake = executeIntakePrefix(rawText, { store: this.store, chatId: id });
+      if (intake) {
+        return this.send(id, intake.reply, undefined, { replyTo: msg.message_id });
+      }
+      if (!rawText.startsWith('/')) {
+        const hit = tier0Answer(rawText, { store: this.store, gate: this.gate, chatId: id });
+        if (hit) {
+          this.store?.audit('tier0_fast_answer', { source: hit.source, chatId: id });
+          return this.send(id, `[Tier-0 · 0 tokens · ${hit.source}]\n${hit.answer}`, undefined, { replyTo: msg.message_id });
+        }
       }
     }
-    return this.send(id, 'Commands: /ask, /think, /approve, /jobs, /briefing, /cancel');
+    return this.send(id, 'Commands: /ask, /think, /approve, /jobs, /briefing, /cancel (or prefixes: todo:, shopping:, reminder:, remember:, correction:)');
   }
 }

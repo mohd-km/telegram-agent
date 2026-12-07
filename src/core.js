@@ -61,6 +61,14 @@ export function tier0Answer(query, { store, gate, chatId } = {}) {
     const entries = store ? store.read('audit', []).slice(-5) : [];
     return { tier: 0, source: 'audit', answer: entries.length ? 'Recent audit events:\n' + entries.map(x => `- ${x.at} ${x.event}`).join('\n') : 'Recent audit events: none' };
   }
+  if (/\b(reminders?)\b/.test(q) && /\b(list|show|what|read|check|my|upcoming)\b/.test(q)) {
+    const reminders = store ? store.read('reminders', []) : [];
+    return { tier: 0, source: 'reminders', answer: reminders.length ? 'Reminders:\n' + reminders.map(x => `- ${x.text}${x.dueAt ? ` (${x.dueAt})` : ''}`).join('\n') : 'Reminders: none' };
+  }
+  if (/\b(calendar|schedule|agenda|meetings?)\b/.test(q) && /\b(today|list|show|what|check|my|upcoming)\b/.test(q)) {
+    const events = store ? store.read('calendar', []) : [];
+    return { tier: 0, source: 'calendar', answer: events.length ? 'Calendar:\n' + events.map(x => `- ${x.time || ''} ${x.title || x.text || ''}`.trim()).join('\n') : 'Calendar: no events scheduled' };
+  }
   return null;
 }
 export class Jobs {
