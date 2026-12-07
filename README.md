@@ -20,8 +20,10 @@ For API answers or fallback, set `LLM_PROVIDER=openai-compatible`, `LLM_BASE_URL
 
 ## Commands
 
-- `/ask question` checks the strict read-only Tier-0 fast-answer bypass first for short unambiguous lookups (under 60 characters, no action verbs, no reply context), answering local status, tasks, pending approvals, recent jobs or audit log in under 300 ms with 0 LLM tokens. Everything else routes to a fast or think prompt using a small local heuristic.
-- Short plain-text lookups (for example `show my tasks` or `check status`) also hit the Tier-0 read-only fast-answer bypass without waking an LLM.
+- `/ask question` checks the strict read-only Tier-0 fast-answer bypass first for short unambiguous lookups (under 60 characters, no action verbs, no reply context), answering local status, tasks, reminders, calendar, pending approvals, recent jobs or audit log in under 300 ms with 0 LLM tokens. Everything else routes to a fast or think prompt using a small local heuristic.
+- Short plain-text lookups (for example `show my tasks`, `show my reminders`, `what is on my calendar today`, or `check status`) also hit the Tier-0 read-only fast-answer bypass without waking an LLM.
+- Deterministic intake prefixes (`todo:`, `shopping:`, `reminder:`, `remember:`, `correction:` or `/teach`) capture items directly into local JSON state with 0 LLM tokens and an audit log entry.
+- Completed job replies pass through the lightweight Result Gate (`src/result-gate.js`), which flags unverified `[A]` provenance claims on completion lines or missing claimed local files before delivery.
 - `/think question` always uses the think prompt and skips the Tier-0 bypass.
 - The bot sends job updates as replies to your command. Use Telegram’s Reply action on an earlier question or answer, then type `/ask` or `/think` with your follow-up. The bot includes a short excerpt of that exchange. A command sent on its own starts fresh.
 - If you edit a message that already started a job, the bot replies with its status. Check `/jobs` before sending a correction as a new command.
