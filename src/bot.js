@@ -67,6 +67,20 @@ export class Bot {
     if (command === '/approve') { if (text) { const item = this.gate.request(id, text); return this.send(id, `Add this task?\n${item.text}\nExpires in five minutes.`, { inline_keyboard: [[{ text: 'Approve', callback_data: `approve:${item.id}` }, { text: 'Decline', callback_data: `decline:${item.id}` }]] }); } const items = this.gate.pending(id); return this.send(id, items.length ? items.map(x => `${x.id.slice(0, 8)}: ${x.text}`).join('\n') : 'No pending approvals.'); }
     if (command === '/jobs') { const jobs = this.store.read('jobs', []).slice(-10); return this.send(id, jobs.length ? jobs.map(x => `${x.id} ${x.status}`).join('\n') : 'No jobs yet.'); }
     if (command === '/cancel') return this.send(id, this.jobs.cancel(text) ? 'Cancellation requested.' : 'No running job with that full ID.');
+    if (command === '/task') {
+      const tasks = this.store.read('tasks', []);
+      if (!text) return this.send(id, tasks.length ? 'Tasks:\n' + tasks.map(x => `- ${x.text}`).join('\n') : 'No tasks yet.');
+      tasks.push({ id: `${Date.now()}`, text, createdAt: new Date().toISOString() });
+      this.store.write('tasks', tasks);
+      this.store.audit('task_added', { chatId: id, text });
+      return this.send(id, `Added task: ${text}`);
+    }
+    if (command === '/clear') {
+      const jobs = this.store.read('jobs', []).filter(j => j.telegram?.chatId !== id);
+      this.store.write('jobs', jobs);
+      this.store.audit('history_cleared', { chatId: id });
+      return this.send(id, 'Cleared conversation history.');
+    }
     if (command === '/briefing') return this.send(id, briefing(this.store, this.gate, id));
     if (rawText && !msg.reply_to_message) {
       const intake = executeIntakePrefix(rawText, { store: this.store, chatId: id });
@@ -81,6 +95,6 @@ export class Bot {
         }
       }
     }
-    return this.send(id, 'Commands: /ask, /think, /approve, /jobs, /briefing, /cancel (or prefixes: todo:, shopping:, reminder:, remember:, correction:)');
+    return this.send(id, 'Commands: /ask, /think, /task, /approve, /jobs, /clear, /briefing, /cancel (or prefixes: todo:, shopping:, reminder:, remember:, correction:)');
   }
 }

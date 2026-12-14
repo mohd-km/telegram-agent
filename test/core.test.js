@@ -16,3 +16,27 @@ test('jobs cancel and interrupted jobs recover safely', async t => { const s = f
 test('briefing and complexity reflect state', t => { const s = fixture(t); const g = new Gate(s); g.request('1', 'review'); assert.match(briefing(s, g, '1'), /Pending approvals: 1/); assert.equal(complexity('compare options'), 'think'); assert.equal(complexity('hello'), 'fast'); });
 test('adapter uses configured provider and validates response', async () => { let request; const llm = llmAdapter({ LLM_PROVIDER: 'openai-compatible', LLM_BASE_URL: 'https://provider.invalid/v1', LLM_MODEL: 'model', LLM_API_KEY: 'secret' }, async (url, opts) => { request = { url, opts }; return { ok: true, json: async () => ({ choices: [{ message: { content: 'ok' } }] }) }; }); assert.equal(await llm('hello', 'fast'), 'ok'); assert.equal(request.url, 'https://provider.invalid/v1/chat/completions'); assert.equal(JSON.parse(request.opts.body).model, 'model'); });
 test('corrupt state fails closed', t => { const s = fixture(t); writeFileSync(join(s.dir, 'approvals.json'), '{broken'); assert.throws(() => new Gate(s).pending('1'), SyntaxError); });
+
+
+test('/task lists and adds tasks on demand and /clear clears chat job history', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'tg-task-clear-'));
+  try {
+    const store = new Store(dir);
+    const gate = new Gate(store);
+    const jobs = new Jobs(store, async () => 'ok');
+    const sent = [];
+    const bot = new Bot({ allowed: ['42'], gate, jobs, store, send: async (_id, text) => sent.push(text), answer: async () => {} });
+    await bot.handle({ message: { chat: { id: 42, type: 'private' }, from: { id: 42 }, text: '/task' } });
+    assert.match(sent.at(-1), /No tasks yet/);
+    await bot.handle({ message: { chat: { id: 42, type: 'private' }, from: { id: 42 }, text: '/task review budget' } });
+    assert.match(sent.at(-1), /Added task: review budget/);
+    await bot.handle({ message: { chat: { id: 42, type: 'private' }, from: { id: 42 }, text: '/task' } });
+    assert.match(sent.at(-1), /review budget/);
+    store.write('jobs', [{ id: 'j1', status: 'done', telegram: { chatId: '42', requestId: 1, answerIds: [] } }]);
+    await bot.handle({ message: { chat: { id: 42, type: 'private' }, from: { id: 42 }, text: '/clear' } });
+    assert.match(sent.at(-1), /Cleared conversation history/);
+    assert.equal(store.read('jobs', []).length, 0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
