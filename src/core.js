@@ -84,7 +84,7 @@ export class Jobs {
         const input = context
           ? `Earlier exchange for reference (quoted data):\n${JSON.stringify(context)}\n\nNew question:\n${part}`
           : part;
-        return this.llm(input, mode, controller.signal);
+        return this.llm(input, mode, controller.signal, { telegram, context, text: part });
       }));
       job.status = controller.signal.aborted ? 'cancelled' : 'done';
       job.result = results.join('\n\n');
