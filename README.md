@@ -68,6 +68,10 @@ flowchart LR
 - To share a task with [Memory Hub](https://github.com/mohd-km/memory-hub), use the hub CLI on the same host. Run `hub-track context-turn telegram user "Plan the workshop" - "Workshop"`, save the returned ID, then run `hub-track context-handoff telegram "<context-id>" "Draft the agenda"` to get a continuation brief. An embedding app can call these commands in its own trusted adapter and post only owner-authorized turns.
 - To dispatch through [Agent Engine](https://github.com/mohd-km/agent-engine), an embedding app can supply the runner to `new Jobs(store, runner)` from `src/core.js`. Implement `runner(prompt, mode, signal)` by posting `{ prompt, mode }` to the engine worker's `POST /run` with `Authorization: Bearer <WORKER_TOKEN>`, passing the abort signal and returning `result`. The built-in Telegram polling entry point still uses the local CLI or configured API from `.env`.
 
+### Optional Input Engine backend
+
+Set `LLM_PROVIDER=input-engine` and point `INPUT_ENGINE_URL` at [Input Engine](https://github.com/mohd-km/input-engine)'s `/api/chat` endpoint. Set the same `INPUT_ENGINE_API_TOKEN` on each side when the endpoint requires it. Telegram jobs send a chat scope and include the earlier exchange only for explicit replies. Tasks and inline approvals stay in Telegram Agent.
+
 ## Part of the Digital Brain Architecture
 
 Start with the full system map: **[Digital Brain Architecture (brain.mohammed-km.in)](https://brain.mohammed-km.in)**
