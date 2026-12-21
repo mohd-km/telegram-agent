@@ -1,8 +1,8 @@
 # Telegram Agent Control Desk
 
-A single-owner Telegram bot for asking questions and managing tasks, with inline buttons to approve or decline actions.
+A standalone single-owner Telegram bot for asking questions and managing tasks, with inline buttons to approve or decline actions.
 
-The standalone edition grew out of the Telegram interface in the [Digital Brain project](https://brain.mohammed-km.in). It uses Node.js 22 built-ins and has no package dependencies.
+The bot began as the mobile command and approval interface for the Digital Brain project. This edition uses Node.js 22 built-ins and has no package dependencies.
 
 [Try the demo](https://telegram.mohammed-km.in) · [Mohammed KM Projects](https://www.mohammed-km.in/projects)
 
@@ -62,9 +62,11 @@ flowchart LR
   E --> F
 ```
 
-## How it connects to the Digital Brain and Discord
+## Connecting with sibling tools
 
-In my own system, Telegram is my mobile front door into my [Digital Brain Architecture](https://brain.mohammed-km.in), letting me send commands on the go and tap inline Approve or Decline buttons before any sensitive action runs. Alongside Telegram, [Discord Agent Desk](https://discord.mohammed-km.in) serves as my multi-channel workspace where dedicated department rooms (`#research`, `#build`, `#network`, `#operations`, `#health`) isolate context and bridge directly to each private web app. Both front doors share the same underlying task and approval layer: quick alerts and approvals stay fast in Telegram, while deep parallel streams stay organized in Discord. Run this repo standalone on your PC or a small VPS with your own BotFather token.
+- For multi-channel work and project rooms, start with [Discord Agent](https://github.com/mohd-km/discord-agent). Configure opt-in project keys under `projects` and start a project thread with `/project <slug> <request>` in its function channel.
+- To share a task with [Memory Hub](https://github.com/mohd-km/memory-hub), use the hub CLI on the same host. Run `hub-track context-turn telegram user "Plan the workshop" - "Workshop"`, save the returned ID, then run `hub-track context-handoff telegram "<context-id>" "Draft the agenda"` to get a continuation brief. An embedding app can call these commands in its own trusted adapter and post only owner-authorized turns.
+- To dispatch through [Agent Engine](https://github.com/mohd-km/agent-engine), an embedding app can supply the runner to `new Jobs(store, runner)` from `src/core.js`. Implement `runner(prompt, mode, signal)` by posting `{ prompt, mode }` to the engine worker's `POST /run` with `Authorization: Bearer <WORKER_TOKEN>`, passing the abort signal and returning `result`. The built-in Telegram polling entry point still uses the local CLI or configured API from `.env`.
 
 ## Part of the Digital Brain Architecture
 
