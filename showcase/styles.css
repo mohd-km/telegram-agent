@@ -97,7 +97,7 @@ img, svg {
   margin: 0;
   color: var(--ink-secondary);
   font-size: 15px;
-  line-height: 1.62;
+  line-height: 1.6;
   text-wrap: pretty;
 }
 
@@ -116,8 +116,8 @@ img, svg {
 
 .hero-thesis {
   margin: 0 0 26px;
-  font-size: clamp(16px, 1.8vw, 18.5px);
-  line-height: 1.6;
+  font-size: 16px;
+  line-height: 1.65;
   color: var(--ink-secondary);
   max-width: 66ch;
   text-wrap: pretty;
@@ -1208,7 +1208,7 @@ img, svg {
 }
 
 /* Portfolio reading width and aligned tool links */
-.hero .hero-thesis, .hero .hero-note { max-width: 860px; font-size: 17px; line-height: 1.6; }
+.hero .hero-thesis, .hero .hero-note { max-width: 860px; }
 .tool-card { display: flex; flex-direction: column; align-items: stretch; }
 
 .tool-actions {
