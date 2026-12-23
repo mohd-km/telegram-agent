@@ -49,7 +49,8 @@
       <section id="overview" class="hero section">
         <div class="container">
           <h1 class="hero-title">Telegram Agent Control Desk</h1>
-          <p class="hero-thesis">Check your task list or add a reminder from a Telegram chat. The bot answers only your account and asks for approval before it sends a message on your behalf.</p>
+          <p class="hero-thesis">Telegram Agent is a bot that handles everyday requests in a private Telegram chat. It checks which account sent each message before looking up a task, adding a reminder or passing a longer question to an assistant.</p>
+          <p class="hero-thesis">For example, the bot can show which tasks are due today and prepare a message about a delay. Before it sends that message to anyone else, it shows the proposed action in the chat and waits for the account holder to approve or decline it.</p>
           <div class="hero-actions">
             <a href="#prototype" class="btn btn-primary">Open the Telegram desk</a>
           </div>
@@ -232,22 +233,22 @@
             <article class="step-card step-sky">
               <div class="step-num">01</div>
               <h3 class="step-title">Verify chat ID</h3>
-              <p class="step-desc">Every webhook or polling update is checked against your numeric Telegram user ID. Unknown senders are dropped and logged.</p>
+              <p class="step-desc">Telegram includes a numeric account ID with each message. The bot compares it with the account allowed to use the desk. A matching display name alone cannot open the task list.</p>
             </article>
             <article class="step-card step-indigo">
               <div class="step-num">02</div>
               <h3 class="step-title">Answer simple questions locally</h3>
-              <p class="step-desc">Short read-only lookups (status, tasks, recent jobs) answer locally in under 300 ms with 0 LLM tokens. Action verbs and deeper prompts route to /ask or /think.</p>
+              <p class="step-desc">The bot can read a saved task list or check a recent job directly. A request that needs more work, such as comparing two reports, goes to the assistant.</p>
             </article>
             <article class="step-card step-emerald">
               <div class="step-num">03</div>
               <h3 class="step-title">Ask before sending</h3>
-              <p class="step-desc">Any action that messages another person or spends money stops and posts an Approve or Decline card.</p>
+              <p class="step-desc">A request to contact someone or spend money produces a card in the chat. The account holder can review the proposed action and decline it before anything goes out.</p>
             </article>
             <article class="step-card step-amber">
               <div class="step-num">04</div>
               <h3 class="step-title">Record the audit trail</h3>
-              <p class="step-desc">Every decision writes a timestamped entry to the Approvals Log so you can review what ran from anywhere.</p>
+              <p class="step-desc">The log records when the request arrived and whether it was approved or declined. It gives the account holder a way to check a past decision without scrolling through the chat.</p>
             </article>
           </div>
         </div>
