@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="icon.svg" />
+    <title>Telegram Agent Control Desk | Mohammed KM</title>
+    <meta
+      name="description"
+      content="Check your task list or add a reminder from a Telegram chat. The bot answers only your account and asks for approval before it sends a message on your behalf."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caudex:wght@400;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="mkm-topbar.css?v=segmented" />
+    <link rel="stylesheet" href="mkm-typography.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="mkm-topbar">
+      <div class="mkm-topbar-inner">
+        <div class="mkm-brand">
+          <span class="mkm-brand-mark" aria-hidden="true">
+            <img src="icon.svg" alt="" width="24" height="24" />
+          </span>
+          <span class="mkm-brand-name">Telegram Agent Control Desk</span>
+        </div>
+      <a class="mkm-topbar-projects" href="https://www.mohammed-km.in/projects" aria-label="View all projects"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="4.5" height="4.5" rx="1"/><rect x="9.5" y="2" width="4.5" height="4.5" rx="1"/><rect x="2" y="9.5" width="4.5" height="4.5" rx="1"/><rect x="9.5" y="9.5" width="4.5" height="4.5" rx="1"/></svg><span>Projects</span></a>
+      </div>
+      <nav class="mkm-secnav" aria-label="Page sections">
+        <div class="mkm-secnav-inner">
+          <div class="mkm-secnav-track">
+            <span class="mkm-secnav-slider" aria-hidden="true"></span>
+            <a class="mkm-secnav-link is-active" href="#overview" aria-current="location">Overview</a>
+            <a class="mkm-secnav-link" href="#prototype">Interactive Prototype</a>
+            <a class="mkm-secnav-link" href="#how-it-works">How It Works</a>
+            <a class="mkm-secnav-link" href="#surfaces">Connected Tools</a>
+            <a class="mkm-secnav-link" href="#open-source">Open-Source Repository</a>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main id="top">
+      <!-- 2. CLEAN EDITORIAL HERO -->
+      <section id="overview" class="hero section">
+        <div class="container">
+          <h1 class="hero-title">Telegram Agent Control Desk</h1>
+          <p class="hero-thesis">Check your task list or add a reminder from a Telegram chat. The bot answers only your account and asks for approval before it sends a message on your behalf.</p>
+          <div class="hero-actions">
+            <a href="#prototype" class="btn btn-primary">Open the Telegram desk</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. CENTERPIECE INTERACTIVE PROTOTYPE -->
+      <section id="prototype" class="section section-bordered">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker">INTERACTIVE PROTOTYPE</div>
+              <h2 class="section-title">Try a task in Telegram</h2>
+            </div>
+            <p class="section-desc">Choose Show tasks to see your list. Try sending a sample summary, then approve or decline it directly in the chat.</p>
+          </div>
+
+          <div class="tg-device-frame" aria-label="Interactive Telegram Agent Control Desk prototype">
+            <!-- Desktop Window Chrome -->
+            <div class="tg-chrome-desktop">
+              <div class="window-dots" aria-hidden="true">
+                <span class="dot dot-red"></span>
+                <span class="dot dot-amber"></span>
+                <span class="dot dot-green"></span>
+              </div>
+              <div class="tg-chrome-title">Telegram Desktop · Task Assistant</div>
+              <div class="tg-mode-switch" role="tablist" aria-label="Control desk views">
+                <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" data-mode="chat">
+                  Telegram Chat
+                </button>
+                <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="audit">
+                  Allowlist &amp; Audit
+                </button>
+              </div>
+            </div>
+
+            <!-- Mobile Phone Chrome (<768px) -->
+            <div class="tg-chrome-mobile">
+              <div class="mobile-status-bar" aria-hidden="true">
+                <span>09:41</span>
+                <span class="mobile-notch"></span>
+                <span>5G</span>
+              </div>
+              <div class="mobile-tg-header">
+                <span class="mobile-tg-title">Telegram</span>
+                <div class="tg-mode-switch" role="tablist" aria-label="Mobile views">
+                  <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" data-mode="chat">
+                    Chat
+                  </button>
+                  <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="audit">
+                    Allowlist &amp; Audit
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- VIEW 1: TELEGRAM CHAT -->
+            <div class="tg-view is-active" id="view-chat">
+              <div class="tg-layout">
+                <!-- Left Chat Sidebar -->
+                <aside class="tg-sidebar" aria-label="Telegram chats">
+                  <div class="tg-sidebar-head">
+                    <span class="tg-sidebar-label">Pinned Channels</span>
+                    <span class="tg-gate-pill">Gate: Strict</span>
+                  </div>
+                  <div class="tg-thread-list" id="tg-thread-list"></div>
+                  <div class="tg-sidebar-foot" aria-label="Bot session status">
+                    <div class="tg-foot-row"><span>Quick lookup</span><strong>&lt;300 ms · 0 tokens</strong></div>
+                    <div class="tg-foot-row"><span>Reply context</span><strong>Enabled</strong></div>
+                    <div class="tg-foot-row"><span>Media intake</span><strong>Voice · Photo · PDF</strong></div>
+                  </div>
+                </aside>
+
+                <!-- Right Chat Pane -->
+                <div class="tg-chat-pane">
+                  <div class="tg-chat-header" id="tg-chat-header"></div>
+
+                  <div class="tg-messages" id="tg-messages" aria-live="polite"></div>
+
+                  <div class="tg-composer-area">
+                    <div class="command-chips" role="group" aria-label="Quick bot commands">
+                      <button type="button" class="cmd-chip chip-emerald" data-cmd="tier0">Show tasks</button>
+                      <button type="button" class="cmd-chip chip-indigo" data-cmd="/ask">/ask</button>
+                      <button type="button" class="cmd-chip chip-amber" data-cmd="/think">/think</button>
+                      <button type="button" class="cmd-chip chip-emerald" data-cmd="/task">/task</button>
+                      <button type="button" class="cmd-chip chip-sky" data-cmd="/clear">/clear</button>
+                      <button type="button" class="cmd-chip chip-rose" data-cmd="partner">Send partner summary</button>
+                    </div>
+                    <form class="tg-input-row" id="tg-form">
+                      <input
+                        type="text"
+                        id="tg-input"
+                        class="tg-input"
+                        placeholder="Type a message or click a command chip above..."
+                        autocomplete="off"
+                      />
+                      <button type="submit" class="tg-send-btn">Send</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- VIEW 2: ALLOWLIST & AUDIT -->
+            <div class="tg-view" id="view-audit">
+              <div class="audit-shell">
+                <div class="audit-top-grid">
+                  <div class="audit-panel">
+                    <div class="audit-panel-head">
+                      <div>
+                        <span class="audit-badge badge-green">Allowlist Gate</span>
+                        <h3 class="audit-panel-title">Authorized vs. Blocked Chat IDs</h3>
+                      </div>
+                      <div class="audit-sim-btns">
+                        <button type="button" class="sim-btn sim-allow" id="sim-allow-btn">Test Owner ID</button>
+                        <button type="button" class="sim-btn sim-block" id="sim-block-btn">Test Unknown ID</button>
+                      </div>
+                    </div>
+                    <div class="allowlist-rows" id="allowlist-rows"></div>
+                  </div>
+
+                  <div class="audit-panel">
+                    <div class="audit-panel-head">
+                      <div>
+                        <span class="audit-badge badge-sky">Live Metrics</span>
+                        <h3 class="audit-panel-title">Gate Summary</h3>
+                      </div>
+                    </div>
+                    <div class="audit-metrics-grid">
+                      <div class="audit-metric-box box-green">
+                        <div class="audit-metric-num" id="stat-approved">2</div>
+                        <div class="audit-metric-lbl">Approved actions</div>
+                      </div>
+                      <div class="audit-metric-box box-red">
+                        <div class="audit-metric-num" id="stat-blocked">2</div>
+                        <div class="audit-metric-lbl">Unauthorized blocked</div>
+                      </div>
+                      <div class="audit-metric-box box-sky">
+                        <div class="audit-metric-num" id="stat-pending">1</div>
+                        <div class="audit-metric-lbl">Pending inline tap</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="audit-log-card">
+                  <div class="audit-log-head">
+                    <h3 class="audit-panel-title">Action &amp; Gate Audit Log</h3>
+                    <span class="audit-sub">Every allowed command, blocked chat ID, and inline Approve/Decline decision is recorded here.</span>
+                  </div>
+                  <div class="audit-log-list" id="audit-log-list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. ILLUSTRATIVE HOW IT WORKS SECTION -->
+      <section id="how-it-works" class="section section-bordered">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker">HOW IT WORKS</div>
+              <h2 class="section-title">How the bot checks requests</h2>
+            </div>
+            <p class="section-desc">
+              A lightweight bot daemon checks identity first, routes tasks to the right engine, and pauses before anything leaves your private workspace.
+            </p>
+          </div>
+
+          <div class="story-card">
+            <p><span class="story-beat">The problem</span>Chat bots are convenient on a phone, but giving a chat bot access to your files or email without strict identity checks and explicit send confirmations is risky.</p>
+            <p><span class="story-beat">How it works</span>The Telegram daemon validates every incoming update against a single owner chat-ID allowlist before parsing text. Short unambiguous read-only lookups hit a strict local fast-answer bypass in under 300 ms with 0 LLM tokens before waking a model, while outward actions render an inline Approve or Decline card.</p>
+
+            <p class="story-try"><span class="story-beat">Try this first</span>Click <strong>/task</strong> to queue a mobile task, <strong>/clear</strong> to reset chat context, or <strong>Send partner summary</strong> and tap the green <strong>Approve</strong> button, then switch to <strong>Allowlist &amp; Audit</strong>.</p>
+          </div>
+
+          <div class="steps-grid">
+            <article class="step-card step-sky">
+              <div class="step-num">01</div>
+              <h3 class="step-title">Verify chat ID</h3>
+              <p class="step-desc">Every webhook or polling update is checked against your numeric Telegram user ID. Unknown senders are dropped and logged.</p>
+            </article>
+            <article class="step-card step-indigo">
+              <div class="step-num">02</div>
+              <h3 class="step-title">Answer simple questions locally</h3>
+              <p class="step-desc">Short read-only lookups (status, tasks, recent jobs) answer locally in under 300 ms with 0 LLM tokens. Action verbs and deeper prompts route to /ask or /think.</p>
+            </article>
+            <article class="step-card step-emerald">
+              <div class="step-num">03</div>
+              <h3 class="step-title">Ask before sending</h3>
+              <p class="step-desc">Any action that messages another person or spends money stops and posts an Approve or Decline card.</p>
+            </article>
+            <article class="step-card step-amber">
+              <div class="step-num">04</div>
+              <h3 class="step-title">Record the audit trail</h3>
+              <p class="step-desc">Every decision writes a timestamped entry to the Approvals Log so you can review what ran from anywhere.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. CONNECTED DIGITAL BRAIN TOOLS -->
+      <section id="surfaces" class="section section-bordered" aria-labelledby="surfaces-heading">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker">RELATED PROJECTS</div>
+              <h2 id="surfaces-heading" class="section-title">Connected Tools</h2>
+            </div>
+            <p class="section-desc">Try a demo or open the source code for each tool.</p>
+          </div>
+
+          <div class="tools-grid">
+            <div class="tool-card tool-indigo">
+              <div>
+                <h3 class="tool-title">Discord Agent Desk</h3>
+                <p class="tool-desc">Keep conversations and updates in a separate room for each project.</p>
+              </div>
+              <div class="tool-actions">
+                <a href="https://discord.mohammed-km.in" class="tool-btn btn-indigo">View</a>
+                <a href="https://github.com/mohd-km/discord-agent" class="tool-btn btn-indigo">GitHub</a>
+              </div>
+            </div>
+
+            <div class="tool-card tool-cobalt">
+              <div>
+                <h3 class="tool-title">Digital Brain Architecture</h3>
+                <p class="tool-desc">See how notes, tasks and conversations stay connected across devices.</p>
+              </div>
+              <div class="tool-actions">
+                <a href="https://brain.mohammed-km.in" class="tool-btn btn-cobalt">View</a>
+                <a href="https://github.com/mohd-km?tab=repositories&amp;type=public" class="tool-btn btn-cobalt">GitHub</a>
+              </div>
+            </div>
+
+            <div class="tool-card tool-indigo">
+              <div>
+                <h3 class="tool-title">Multi-Node Agent Engine</h3>
+                <p class="tool-desc">Share work across computers and track the cost of each task.</p>
+              </div>
+              <div class="tool-actions">
+                <a href="https://engine.mohammed-km.in" class="tool-btn btn-indigo">View</a>
+                <a href="https://github.com/mohd-km/agent-engine" class="tool-btn btn-indigo">GitHub</a>
+              </div>
+            </div>
+
+            <div class="tool-card tool-amber">
+              <div>
+                <h3 class="tool-title">Personal Agent Memory Hub</h3>
+                <p class="tool-desc">Review tasks, open project files and approve requests in one place.</p>
+              </div>
+              <div class="tool-actions">
+                <a href="https://hub.mohammed-km.in" class="tool-btn btn-amber">View</a>
+                <a href="https://github.com/mohd-km/memory-hub" class="tool-btn btn-amber">GitHub</a>
+              </div>
+            </div>
+
+            <div class="tool-card tool-blue">
+              <div>
+                <h3 class="tool-title">Agent Intent Router</h3>
+                <p class="tool-desc">Send each request to the assistant best suited to handle it.</p>
+              </div>
+              <div class="tool-actions">
+                <a href="https://router.mohammed-km.in" class="tool-btn btn-blue">View</a>
+                <a href="https://github.com/mohd-km/agent-intent-router" class="tool-btn btn-blue">GitHub</a>
+              </div>
+            </div>
+
+            <div class="tool-card tool-teal">
+              <div>
+                <h3 class="tool-title">Inbound Email Agent</h3>
+                <p class="tool-desc">Forward an email to create a task from a verified address.</p>
+              </div>
+              <div class="tool-actions">
+                <a href="https://mail.mohammed-km.in" class="tool-btn btn-teal">View</a>
+                <a href="https://github.com/mohd-km/inbound-email-agent" class="tool-btn btn-teal">GitHub</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. BOTTOM SECTION ONLY: OPEN-SOURCE ON GITHUB -->
+      <section id="open-source" class="section section-bordered">
+        <div class="container">
+          <div class="oss-card">
+            <div>
+              <div class="section-kicker">OPEN-SOURCE REPOSITORY</div>
+              <h2 class="section-title">Open-Source Repository</h2>
+              <p class="oss-desc">Download the code and follow the setup guide to run your own copy.</p>
+            </div>
+            <div class="oss-action">
+              <a
+                href="https://github.com/mohd-km/telegram-agent"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary btn-oss"
+              >
+                View Open-Source Code on GitHub
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <div class="footer-title">Telegram Agent Control Desk, by Mohammed KM</div>
+          <p class="footer-note">
+            Everything on this page runs in your browser with sample data. No Telegram bot token or live account is connected.
+          </p>
+        </div>
+        <div class="footer-meta">
+          <a href="https://mohammed-km.in" target="_blank" rel="noopener noreferrer">mohammed-km.in</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="#top">Back to top</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="app.js"></script>
+    <script defer src="/section-nav.js?v=segmented"></script>
+  <script>
+    document.querySelectorAll('.mkm-secnav a[href^="#"], .hero-actions a[href^="#"]').forEach(link => {
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button) return;
+        const section = document.getElementById(link.hash.slice(1));
+        if (!section) return;
+        event.preventDefault();
+        if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+        section.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      });
+    });
+  </script>
+</body>
+</html>
