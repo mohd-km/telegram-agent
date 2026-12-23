@@ -921,13 +921,13 @@ img, svg {
   gap: 14px;
 }
 
-.tool-cobalt { border-top: 3px solid #1e40af; }
-.tool-indigo { border-top: 3px solid #4f46e5; }
-.tool-amber { border-top: 3px solid #d97706; }
-.tool-blue { border-top: 3px solid #1d4ed8; }
-.tool-emerald { border-top: 3px solid #047857; }
-.tool-violet { border-top: 3px solid #7c3aed; }
-.tool-teal { border-top: 3px solid #0f766e; }
+.tool-cobalt { --card-accent: #1e40af; border-top: 3px solid var(--card-accent); }
+.tool-indigo { --card-accent: #4f46e5; border-top: 3px solid var(--card-accent); }
+.tool-amber { --card-accent: #d97706; border-top: 3px solid var(--card-accent); }
+.tool-blue { --card-accent: #1d4ed8; border-top: 3px solid var(--card-accent); }
+.tool-emerald { --card-accent: #047857; border-top: 3px solid var(--card-accent); }
+.tool-violet { --card-accent: #7c3aed; border-top: 3px solid var(--card-accent); }
+.tool-teal { --card-accent: #0f766e; border-top: 3px solid var(--card-accent); }
 
 .tool-title {
   margin: 0 0 8px;
@@ -1210,5 +1210,46 @@ img, svg {
 /* Portfolio reading width and aligned tool links */
 .hero .hero-thesis, .hero .hero-note { max-width: 860px; font-size: 17px; line-height: 1.6; }
 .tool-card { display: flex; flex-direction: column; align-items: stretch; }
-.tool-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: auto; }
-.tool-actions a { font: 600 14px/1.5 'Inter', sans-serif; text-underline-offset: 3px; }
+
+.tool-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.tool-actions a {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 8px;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.2;
+  text-decoration: none;
+  border: none;
+}
+
+.tool-actions .mkm-view {
+  justify-content: center;
+  padding: 8px 16px;
+  background: var(--card-accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.tool-actions .mkm-gh-link {
+  gap: 6px;
+  padding: 7px 10px;
+  background: transparent;
+  color: #333330;
+  font-weight: 500;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.tool-actions .mkm-gh-link:hover,
+.tool-actions .mkm-gh-link:focus-visible {
+  color: #111111;
+  background: #f4f4f2;
+}
