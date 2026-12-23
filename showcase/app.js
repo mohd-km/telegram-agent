@@ -8,7 +8,7 @@ const state = {
       name: 'Agent Bot',
       avatar: 'AB',
       avClass: 'av-sky',
-      sub: 'Owner Allowlist Verified · Online',
+      sub: 'Sample verified account',
       unread: 0,
       time: '09:41',
       messages: [
@@ -27,7 +27,7 @@ const state = {
         {
           id: 'm3',
           sender: 'bot',
-          text: 'Saved task #T-208: "review quarterly backup checklist" to local task list (0 LLM tokens).',
+          text: 'Saved task #T-208: "review quarterly backup checklist" to local task list.',
           time: '09:35',
         },
       ],
@@ -54,7 +54,7 @@ const state = {
       name: 'Task Queue',
       avatar: 'TQ',
       avClass: 'av-amber',
-      sub: 'Zero-LLM /task Intake',
+      sub: 'Add a sample task',
       unread: 0,
       time: '09:35',
       messages: [
@@ -74,7 +74,7 @@ const state = {
   ],
   auditLog: [
     { type: 'green', label: 'Approved Action #AP-104: Weekly build digest email', time: '09:20 IST' },
-    { type: 'green', label: 'Allowed Command /task from Owner ID 1001 (0 tokens)', time: '09:35 IST' },
+    { type: 'green', label: 'Allowed Command /task from Owner ID 1001', time: '09:35 IST' },
     { type: 'red', label: 'Blocked /jobs request from Unknown ID 2001', time: '09:12 IST' },
     { type: 'red', label: 'Blocked forwarded command from Unverified ID 2002', time: '08:48 IST' },
   ],
@@ -218,10 +218,10 @@ function appendBotReply(cmd) {
     thread.messages.push({
       id: `b${++msgCounter}`,
       sender: 'bot',
-      text: '[Local · 14 ms · 0 LLM tokens · tasks] Tasks: 1. Review People Graph PR. 2. Sync cloud backup check. 3. Prepare weekly architecture summary.',
+      text: 'Saved tasks: 1. Review People Graph PR. 2. Sync cloud backup check. 3. Prepare weekly architecture summary.',
       time: t,
     });
-    state.auditLog.unshift({ type: 'green', label: 'Local fast answer (tasks, 0 tokens, <300 ms) for Owner ID 1001', time: `${t} IST` });
+    state.auditLog.unshift({ type: 'green', label: 'Read saved tasks for the approved sample account', time: `${t} IST` });
   } else if (cmd === '/ask') {
     thread.messages.push({ id: `u${++msgCounter}`, sender: 'user', text: '/ask What is on my schedule before 4 PM?', time: t });
     thread.messages.push({
@@ -245,10 +245,10 @@ function appendBotReply(cmd) {
     thread.messages.push({
       id: `b${++msgCounter}`,
       sender: 'bot',
-      text: 'Added task #T-209: "verify backup retention script" directly to your local task list (0 LLM tokens).',
+      text: 'Added task #T-209: "verify backup retention script" directly to your local task list.',
       time: t,
     });
-    state.auditLog.unshift({ type: 'green', label: 'Allowed /task from Owner ID 1001 (0 tokens)', time: `${t} IST` });
+    state.auditLog.unshift({ type: 'green', label: 'Allowed /task from Owner ID 1001', time: `${t} IST` });
   } else if (cmd === '/clear') {
     thread.messages = [
       {
@@ -265,7 +265,7 @@ function appendBotReply(cmd) {
     thread.messages.push({
       id: `b${++msgCounter}`,
       sender: 'bot',
-      text: 'Outward message paused at the approval gate. Confirm below before sending:',
+      text: 'Review this sample message before choosing Approve or Decline:',
       time: t,
       approval: {
         title: 'Approval #AP-105 · Outbound Email',
@@ -287,10 +287,10 @@ function appendBotReply(cmd) {
       thread.messages.push({
         id: `b${++msgCounter}`,
         sender: 'bot',
-        text: `[Local · 14 ms · 0 LLM tokens] Local read-only lookup matched "${clean}" without waking an LLM.`,
+        text: `Found a saved record for "${clean}".`,
         time: t,
       });
-      state.auditLog.unshift({ type: 'green', label: `Local fast answer (0 tokens, <300 ms) for Owner ID 1001`, time: `${t} IST` });
+      state.auditLog.unshift({ type: 'green', label: `Read a saved record for the approved sample account`, time: `${t} IST` });
     } else {
       thread.messages.push({
         id: `b${++msgCounter}`,

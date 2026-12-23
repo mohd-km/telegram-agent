@@ -1,114 +1,163 @@
 (() => {
-  const row = document.querySelector('.mkm-secnav-inner');
-  const track = row.querySelector('.mkm-secnav-track');
-  const slider = track.querySelector('.mkm-secnav-slider');
-  const links = [...track.querySelectorAll('.mkm-secnav-link')];
-  const sections = links.map(link => document.getElementById(link.hash.slice(1)));
-  const header = document.querySelector('.mkm-topbar');
-  let activeIndex = -1;
-  let observer;
-  let wasAtEnd = false;
+  const track = document.querySelector('.mkm-secnav-track');
+  const header = track?.closest('.mkm-topbar');
+  const slider = track?.querySelector('.mkm-secnav-slider');
+  if (!header || !slider) return;
 
-  function setActive(index) {
-    const link = links[index];
-    if (activeIndex !== index) {
-      if (activeIndex >= 0) {
-        links[activeIndex].classList.remove('is-active');
-        links[activeIndex].removeAttribute('aria-current');
+  const links = [...track.querySelectorAll('.mkm-secnav-link')].filter(link => sectionFor(link));
+  if (!links.length) return;
+
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let active;
+  let destination = links.find(link => link.hash === location.hash);
+  let frame;
+  let drag;
+  let suppressClick = false;
+
+  function sectionFor(link) {
+    return document.getElementById(link.hash.slice(1));
+  }
+
+  function place(link) {
+    const pill = link.getBoundingClientRect();
+    const bounds = track.getBoundingClientRect();
+    slider.style.setProperty('--slider-x', `${pill.left - bounds.left - track.clientLeft}px`);
+    slider.style.setProperty('--slider-y', `${pill.top - bounds.top - track.clientTop}px`);
+    slider.style.width = `${pill.width}px`;
+    slider.style.height = `${pill.height}px`;
+    track.classList.add('has-slider');
+  }
+
+  function highlight(link) {
+    if (active !== link) {
+      for (const pill of links) {
+        pill.classList.toggle('is-active', pill === link);
+        if (pill === link) pill.setAttribute('aria-current', 'location');
+        else pill.removeAttribute('aria-current');
       }
-
-      link.classList.add('is-active');
-      link.setAttribute('aria-current', 'location');
-      activeIndex = index;
+      active = link;
     }
+    place(link);
+  }
 
-    if (window.innerWidth <= 640) {
-      const visible = row.getBoundingClientRect();
-      const pill = link.getBoundingClientRect();
-      if (pill.left < visible.left || pill.right > visible.right) {
-        row.scrollTo({
-          left: row.scrollLeft + (pill.left + pill.right - visible.left - visible.right) / 2,
-          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-        });
-      }
+  function sync() {
+    frame = undefined;
+    const height = Math.ceil(header.getBoundingClientRect().height);
+    document.documentElement.style.setProperty('--mkm-topbar-h', `${height}px`);
+    if (drag?.moving) {
+      place(drag.link);
       return;
     }
-
-    slider.style.width = `${link.offsetWidth}px`;
-    slider.style.transform = `translateX(${link.offsetLeft - 4}px)`;
-    slider.style.opacity = '1';
-    track.classList.add('has-slider');
-
-    const visible = row.getBoundingClientRect();
-    const pill = link.getBoundingClientRect();
-    if (pill.left < visible.left) row.scrollLeft += pill.left - visible.left - 16;
-    if (pill.right > visible.right) row.scrollLeft += pill.right - visible.right + 16;
-  }
-
-  function activationLine() {
-    return Math.max(116, header.offsetHeight + 12);
-  }
-
-  function atPageEnd() {
     const page = document.scrollingElement;
-    // The final section can be shorter than the viewport.
-    return page.scrollTop > 0 && page.scrollTop + page.clientHeight >= page.scrollHeight - 2;
+    const atEnd = page.scrollTop > 0 && page.scrollTop + page.clientHeight >= page.scrollHeight - 2;
+    const edge = header.getBoundingClientRect().bottom + 16;
+    const current = atEnd ? links.at(-1) : links.findLast(link =>
+      sectionFor(link).getBoundingClientRect().top <= edge
+    );
+    highlight(destination || current || links[0]);
   }
 
-  function updateActive() {
-    const line = activationLine();
-    let index = 0;
-    for (const [position, section] of sections.entries()) {
-      if (section.getBoundingClientRect().top > line) break;
-      index = position;
+  function schedule() {
+    frame ??= requestAnimationFrame(sync);
+  }
+
+  function navigate(link) {
+    const section = sectionFor(link);
+    if (!section) return;
+    destination = links.find(pill => pill.hash === link.hash);
+    if (destination) highlight(destination);
+    if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+    const top = window.scrollY + section.getBoundingClientRect().top - header.offsetHeight - 12;
+    window.scrollTo({ top, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+  }
+
+  document.addEventListener('click', event => {
+    if (suppressClick && track.contains(event.target) && event.detail) {
+      event.preventDefault();
+      return;
+    }
+    const link = event.target.closest('.mkm-secnav a[href^="#"], .hero a[href^="#"], .showcase-hero a[href^="#"], a[href="#prototype"]');
+    if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey ||
+        event.shiftKey || event.altKey || !sectionFor(link)) return;
+    event.preventDefault();
+    navigate(link);
+  });
+
+  track.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    suppressClick = false;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, link: active, moving: false };
+  });
+
+  track.addEventListener('pointermove', event => {
+    if (drag?.id !== event.pointerId) return;
+    if (!drag.moving) {
+      if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6) return;
+      drag.moving = true;
+      track.setPointerCapture(event.pointerId);
+      track.classList.add('is-dragging');
     }
 
-    wasAtEnd = atPageEnd();
-    setActive(wasAtEnd ? sections.length - 1 : index);
+    let bestDistance = Infinity;
+    for (const link of links) {
+      const rect = link.getBoundingClientRect();
+      const dx = Math.max(rect.left - event.clientX, 0, event.clientX - rect.right);
+      const dy = Math.max(rect.top - event.clientY, 0, event.clientY - rect.bottom);
+      const distance = dx * dx + dy * dy;
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        drag.link = link;
+      }
+    }
+    place(drag.link);
+  });
+
+  function endDrag(event) {
+    if (drag?.id !== event.pointerId) return;
+    const { link, moving } = drag;
+    drag = undefined;
+    track.classList.remove('is-dragging');
+    if (moving && event.type === 'pointerup') {
+      suppressClick = true;
+      navigate(link);
+    } else {
+      schedule();
+    }
   }
 
-  function updateHeaderOffset() {
-    const extra = Math.max(0, header.offsetHeight + 8 - 112);
-    document.documentElement.style.setProperty('--mkm-secnav-extra-offset', `${extra}px`);
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+  track.addEventListener('lostpointercapture', event => {
+    if (event.target === track) endDrag(event);
+  });
+  track.addEventListener('dragstart', event => event.preventDefault());
+
+  function resumeScrollTracking() {
+    destination = undefined;
+    schedule();
   }
 
-  function observeSections() {
-    updateHeaderOffset();
-    observer?.disconnect();
-    const line = Math.min(activationLine(), window.innerHeight - 2);
-    observer = new IntersectionObserver(updateActive, {
-      rootMargin: `-${line - 1}px 0px -${window.innerHeight - line - 1}px 0px`,
-    });
-    sections.forEach(section => observer.observe(section));
-    updateActive();
-  }
-
-  links.forEach((link, index) => link.addEventListener('click', () => setActive(index)));
-  document.addEventListener('scrollend', updateActive);
-  window.addEventListener('pageshow', updateActive);
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('scrollend', () => {
+    // At the bottom a short section may be unable to reach the reading line.
+    const page = document.scrollingElement;
+    if (page.scrollTop + page.clientHeight < page.scrollHeight - 2) resumeScrollTracking();
+  });
+  window.addEventListener('wheel', resumeScrollTracking, { passive: true });
+  window.addEventListener('touchmove', event => {
+    if (!track.contains(event.target)) resumeScrollTracking();
+  }, { passive: true });
+  window.addEventListener('keydown', event => {
+    if (event.target === document.body && ['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown', ' '].includes(event.key)) {
+      resumeScrollTracking();
+    }
+  });
+  window.addEventListener('resize', schedule);
+  window.addEventListener('pageshow', schedule);
   if ('ResizeObserver' in window) {
-    const resizeObserver = new ResizeObserver(() => {
-      if (activeIndex >= 0) setActive(activeIndex);
-    });
-    links.forEach(link => resizeObserver.observe(link));
+    const observer = new ResizeObserver(schedule);
+    [header, track, ...links].forEach(element => observer.observe(element));
   }
-
-  if ('IntersectionObserver' in window) {
-    if ('ResizeObserver' in window) {
-      new ResizeObserver(observeSections).observe(header);
-    }
-    window.addEventListener('resize', observeSections);
-    document.addEventListener('scroll', () => {
-      if (atPageEnd() !== wasAtEnd) updateActive();
-    }, { passive: true });
-    observeSections();
-  } else {
-    updateHeaderOffset();
-    window.addEventListener('resize', () => {
-      updateHeaderOffset();
-      updateActive();
-    });
-    document.addEventListener('scroll', updateActive, { passive: true });
-    updateActive();
-  }
+  document.fonts?.ready.then(schedule);
+  sync();
 })();

@@ -7,7 +7,7 @@
     <title>Telegram Agent Control Desk | Mohammed KM</title>
     <meta
       name="description"
-      content="Check your task list or add a reminder from a Telegram chat. The bot answers only your account and asks for approval before it sends a message on your behalf."
+      content="Check tasks and follow up on work in a verified private Telegram chat. Try the sample approval flow."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,9 +15,9 @@
       href="https://fonts.googleapis.com/css2?family=Caudex:wght@400;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="mkm-topbar.css?v=20261223-m2" />
-    <link rel="stylesheet" href="mkm-typography.css?v=20261223-m2" />
-    <link rel="stylesheet" href="styles.css?v=20261223-m2" />
+    <link rel="stylesheet" href="mkm-topbar.css?v=20261223-lg1" />
+    <link rel="stylesheet" href="mkm-typography.css?v=20261223-lg1" />
+    <link rel="stylesheet" href="styles.css?v=20261223-lg1" />
   </head>
   <body>
     <header class="mkm-topbar">
@@ -49,8 +49,8 @@
       <section id="overview" class="hero section">
         <div class="container">
           <h1 class="hero-title">Telegram Agent Control Desk</h1>
-          <p class="hero-thesis">Telegram Agent is a bot that handles everyday requests in a private Telegram chat. It checks which account sent each message before looking up a task, adding a reminder or passing a longer question to an assistant.</p>
-          <p class="hero-thesis">For example, the bot can show which tasks are due today and prepare a message about a delay. Before it sends that message to anyone else, it shows the proposed action in the chat and waits for the account holder to approve or decline it.</p>
+          <p class="hero-thesis">I built a private Telegram bot so I can check tasks and follow up on work from my phone. It checks both the sender and the private chat against the account I configured. A matching display name carries no authority.</p>
+          <p class="hero-thesis">The bot can answer a short status request from saved records. For a question that needs more work, I can reply to an earlier exchange and include that context. The approval example lets me accept or decline a proposed task in the chat.</p>
           <div class="hero-actions">
             <a href="#prototype" class="btn btn-primary">Open the Telegram desk</a>
           </div>
@@ -65,7 +65,7 @@
               <div class="section-kicker">INTERACTIVE PROTOTYPE</div>
               <h2 class="section-title">Try a task in Telegram</h2>
             </div>
-            <p class="section-desc">Choose Show tasks to see your list. Try sending a sample summary, then approve or decline it directly in the chat.</p>
+            <p class="section-desc">The showcase simulates sending a summary. Choose Send partner summary and approve or decline the example in the chat.</p>
           </div>
 
           <div class="tg-device-frame" aria-label="Interactive Telegram Agent Control Desk prototype">
@@ -217,23 +217,21 @@
               <div class="section-kicker">HOW IT WORKS</div>
               <h2 class="section-title">How the bot checks requests</h2>
             </div>
-            <p class="section-desc">
-              A lightweight bot daemon checks identity first, routes tasks to the right engine, and pauses before anything leaves your private workspace.
-            </p>
+            <p class="section-desc">Two checks answer different questions. Is this my private chat? Did I approve this particular request? The bot checks identity before reading commands and accepts approval through the buttons on the pending request.</p>
           </div>
 
           <div class="story-card">
-            <p><span class="story-beat">The problem</span>Chat bots are convenient on a phone, but giving a chat bot access to your files or email without strict identity checks and explicit send confirmations is risky.</p>
-            <p><span class="story-beat">How it works</span>The Telegram daemon validates every incoming update against a single owner chat-ID allowlist before parsing text. Short unambiguous read-only lookups hit a strict local fast-answer bypass in under 300 ms with 0 LLM tokens before waking a model, while outward actions render an inline Approve or Decline card.</p>
+            <p><span class="story-beat">The problem</span> A matching display name carries no authority.</p>
+            <p><span class="story-beat">How it works</span> The bot checks both the sender and the private chat before reading commands.</p>
 
-            <p class="story-try"><span class="story-beat">Try this first</span>Click <strong>/task</strong> to queue a mobile task, <strong>/clear</strong> to reset chat context, or <strong>Send partner summary</strong> and tap the green <strong>Approve</strong> button, then switch to <strong>Allowlist &amp; Audit</strong>.</p>
+            <p class="story-try"><span class="story-beat">Try this first</span> The showcase simulates sending a summary. In the downloadable bot, try requesting approval to add a task. Decline it or let the five-minute window expire, then check whether the task was added.</p>
           </div>
 
           <div class="steps-grid">
             <article class="step-card step-sky">
               <div class="step-num">01</div>
-              <h3 class="step-title">Verify chat ID</h3>
-              <p class="step-desc">Telegram includes a numeric account ID with each message. The bot compares it with the account allowed to use the desk. A matching display name alone cannot open the task list.</p>
+              <h3 class="step-title">Check the account and chat</h3>
+              <p class="step-desc">Telegram supplies numeric IDs for the sender and chat. The bot checks both against the configured owner.</p>
             </article>
             <article class="step-card step-indigo">
               <div class="step-num">02</div>
@@ -242,13 +240,13 @@
             </article>
             <article class="step-card step-emerald">
               <div class="step-num">03</div>
-              <h3 class="step-title">Ask before sending</h3>
-              <p class="step-desc">A request to contact someone or spend money produces a card in the chat. The account holder can review the proposed action and decline it before anything goes out.</p>
+              <h3 class="step-title">Approve a proposed task</h3>
+              <p class="step-desc">The downloadable bot can ask for approval to add a task. The buttons apply to that pending request.</p>
             </article>
             <article class="step-card step-amber">
               <div class="step-num">04</div>
               <h3 class="step-title">Record the audit trail</h3>
-              <p class="step-desc">The log records when the request arrived and whether it was approved or declined. It gives the account holder a way to check a past decision without scrolling through the chat.</p>
+              <p class="step-desc">Use the demo history to check when a request arrived and how it was handled.</p>
             </article>
           </div>
         </div>
@@ -393,19 +391,7 @@
       </div>
     </footer>
 
-    <script type="module" src="app.js?v=20261223-m2"></script>
-    <script defer src="/section-nav.js?v=20261223-m2"></script>
-  <script>
-    document.querySelectorAll('.mkm-secnav a[href^="#"], .hero-actions a[href^="#"]').forEach(link => {
-      link.addEventListener('click', event => {
-        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button) return;
-        const section = document.getElementById(link.hash.slice(1));
-        if (!section) return;
-        event.preventDefault();
-        if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
-        section.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-      });
-    });
-  </script>
-</body>
+    <script type="module" src="app.js?v=20261223-lg1"></script>
+    <script defer src="/section-nav.js?v=20261223-lg1"></script>
+  </body>
 </html>
