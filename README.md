@@ -6,6 +6,13 @@ The bot began as the mobile command and approval interface for the Digital Brain
 
 [Try the demo](https://telegram.mohammed-km.in) · [Mohammed KM Projects](https://www.mohammed-km.in/projects)
 
+## Quickstart
+
+```bash
+git clone https://github.com/mohd-km/telegram-agent.git && cd telegram-agent
+npm run demo -- --once
+```
+
 ## Try it
 
 Run `npm run demo -- --once` for a short scripted session. Run `npm run demo` for an interactive terminal session. Type a command, `approve` or `decline` to tap the most recent demo button, or `exit` to leave. The demo uses temporary local state and no keys or network.
