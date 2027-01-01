@@ -1,6 +1,6 @@
 # Telegram Agent Control Desk
 
-A standalone single-owner Telegram bot for asking questions and managing tasks, with inline buttons to approve or decline actions.
+A standalone single-owner Telegram control desk for asking questions and managing tasks, with inline buttons to approve or decline actions. Run it completely alone, or pair it with Input Engine, Agent Engine, and Memory Hub if you prefer Telegram over Discord.
 
 The bot began as the mobile command and approval interface for the Digital Brain project. This edition uses Node.js 22 built-ins and has no package dependencies.
 
@@ -16,6 +16,23 @@ npm run demo -- --once
 ## Try it
 
 Run `npm run demo -- --once` for a short scripted session. Run `npm run demo` for an interactive terminal session. Type a command, `approve` or `decline` to tap the most recent demo button, or `exit` to leave. The demo uses temporary local state and no keys or network.
+
+## Configuration
+
+Run `npm run setup` or copy `.env.example` to `.env`. Demo mode (`npm run demo -- --once`) runs locally with zero keys or network access.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `TELEGRAM_BOT_TOKEN` | required | Bot token from BotFather for your private control desk bot. |
+| `ALLOWED_CHAT_IDS` | required | Comma-separated allowlist of owner chat IDs. Private chat ID must also match sender ID. |
+| `LLM_PROVIDER` | `openai-compatible` | Provider mode: `openai-compatible`, `cli`, or `input-engine`. |
+| `CLI_AGENT` | blank | Local coding CLI runner (`claude`, `codex`, `gemini`, or `agy`) when `LLM_PROVIDER=cli`. |
+| `WORKSPACE_DIR` | current directory | Working directory for CLI runs. |
+| `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` | blank | Credentials, API root, and model name for `openai-compatible` providers. |
+| `BRIEFING_HOUR` | `9` | Local hour (`0` to `23`) for the daily briefing message. |
+| `TZ` | `UTC` | Process timezone used for briefing scheduling. |
+| `INPUT_ENGINE_URL` | blank | Optional Input Engine `/api/chat` endpoint when `LLM_PROVIDER=input-engine`. |
+| `INPUT_ENGINE_API_TOKEN` | blank | Optional shared bearer token for Input Engine. |
 
 ## Run the bot
 
@@ -69,9 +86,11 @@ flowchart LR
   E --> F
 ```
 
-## Connecting with sibling tools
+## Standalone and interconnectivity
 
-- For multi-channel work and project rooms, start with [Discord Agent](https://github.com/mohd-km/discord-agent). Configure opt-in project keys under `projects` and start a project thread with `/project <slug> <request>` in its function channel.
+`telegram-agent` is designed as a standalone single-owner Telegram control desk. Developers who prefer Telegram over Discord can run it alone or connect it to [Input Engine](https://github.com/mohd-km/input-engine), [Agent Engine](https://github.com/mohd-km/agent-engine), and [Memory Hub](https://github.com/mohd-km/memory-hub):
+
+- For multi-channel work and project rooms, use [Discord Agent](https://github.com/mohd-km/discord-agent) instead. Configure opt-in project keys under `projects` and start a project thread with `/project <slug> <request>` in its function channel.
 - To share a task with [Memory Hub](https://github.com/mohd-km/memory-hub), use the hub CLI on the same host. Run `hub-track context-turn telegram user "Plan the workshop" - "Workshop"`, save the returned ID, then run `hub-track context-handoff telegram "<context-id>" "Draft the agenda"` to get a continuation brief. An embedding app can call these commands in its own trusted adapter and post only owner-authorized turns.
 - To dispatch through [Agent Engine](https://github.com/mohd-km/agent-engine), an embedding app can supply the runner to `new Jobs(store, runner)` from `src/core.js`. Implement `runner(prompt, mode, signal)` by posting `{ prompt, mode }` to the engine worker's `POST /run` with `Authorization: Bearer <WORKER_TOKEN>`, passing the abort signal and returning `result`. The built-in Telegram polling entry point still uses the local CLI or configured API from `.env`.
 
@@ -83,13 +102,13 @@ Set `LLM_PROVIDER=input-engine` and point `INPUT_ENGINE_URL` at [Input Engine](h
 
 Start with the full system map: **[Digital Brain Architecture (brain.mohammed-km.in)](https://brain.mohammed-km.in)**
 
-Think of the Digital Brain as the **DNA of your information**: a portable Markdown folder of memory, rules, and project state that can be cloned across multiple machines (a dual-computing setup with your local PC and an optional cloud server) and orchestrated by your coding agents (Claude Code, Codex, Gemini, Antigravity).
+Think of the Digital Brain as the **DNA of your information**: a portable local knowledge folder of memory, rules, and project state that can be cloned across multiple machines (a dual-computing setup with your local PC and an optional cloud server) and orchestrated by your coding agents (Claude Code, Codex, Gemini, Antigravity).
 
 From a software standpoint, each repository below is intentionally shipped as an **independent, standalone tool** so you can install just one piece on your PC in two minutes with zero cloud required. Their value multiplies when you connect them around a shared Digital Brain folder and optional cloud node:
 
 | Component | What it does in the system | Interactive Prototype | Open-Source Repo |
 |---|---|---|---|
-| **Digital Brain Architecture** | Core portable Markdown memory, routing, and dual-platform architecture | [brain.mohammed-km.in](https://brain.mohammed-km.in) | System architecture |
+| **Digital Brain Architecture** | Core portable knowledge memory, routing, and dual-platform architecture | [brain.mohammed-km.in](https://brain.mohammed-km.in) | System architecture |
 | **Multi-Node Agent Engine** | Routes work across local CLIs, API failover, and PC + cloud compute nodes | [engine.mohammed-km.in](https://engine.mohammed-km.in) | [mohd-km/agent-engine](https://github.com/mohd-km/agent-engine) |
 | **Personal Agent Memory Hub** | Daily one-page hub for tasks, 5-type inline approvals, and multi-agent job tracking | [hub.mohammed-km.in](https://hub.mohammed-km.in) | [mohd-km/memory-hub](https://github.com/mohd-km/memory-hub) |
 | **Deep Research Report Desk** | Report-first research workspace with inline SVG charts to ingest new ideas into your brain | [desk.mohammed-km.in](https://desk.mohammed-km.in) | [mohd-km/research-desk](https://github.com/mohd-km/research-desk) |
